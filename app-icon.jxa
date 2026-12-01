@@ -1,0 +1,18 @@
+// osascript -l JavaScript app-icon.jxa <App.app> <out.png>
+// Writes the app's Finder icon as a 64px PNG (drawn at 16px, sharp on Retina).
+ObjC.import("AppKit");
+
+function run(argv) {
+  const [app, out] = argv;
+  const icon = $.NSWorkspace.sharedWorkspace.iconForFile(app);
+  const px = 64;
+  const rep = $.NSBitmapImageRep.alloc.initWithBitmapDataPlanesPixelsWidePixelsHighBitsPerSampleSamplesPerPixelHasAlphaIsPlanarColorSpaceNameBytesPerRowBitsPerPixel(
+    null, px, px, 8, 4, true, false, $.NSDeviceRGBColorSpace, 0, 0);
+  $.NSGraphicsContext.saveGraphicsState;
+  $.NSGraphicsContext.setCurrentContext($.NSGraphicsContext.graphicsContextWithBitmapImageRep(rep));
+  icon.drawInRectFromRectOperationFraction($.NSMakeRect(0, 0, px, px), $.NSZeroRect, $.NSCompositingOperationSourceOver, 1);
+  $.NSGraphicsContext.restoreGraphicsState;
+  const png = rep.representationUsingTypeProperties($.NSBitmapImageFileTypePNG, $({}));
+  if (!png.writeToFileAtomically(out, true)) throw new Error(`could not write ${out}`);
+  return out;
+}
